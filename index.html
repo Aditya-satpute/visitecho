@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Echo notes</title>
+<meta name="claude:search" content="Landing page for Echo, a notes app that finds connections between your notes and answers questions from them with quotes. Visitors scroll from a blurred scene of paper notes into focus, try a hybrid search demo, and tap notes to see how they connect. Explains RAG, hybrid search and context management. Product website, marketing home page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Echo finds the relevant few in everything you've written, connects them, and answers with quotes from your own notes.">
+<meta property="og:title" content="Echo: what if your notes knew more together?">
+<meta property="og:description" content="Echo finds the relevant few in everything you've written, connects them, and answers with quotes from your own notes.">
+<meta property="og:image" content="assets/social.jpg">
+<meta name="theme-color" content="#1d4658">
+<link rel="icon" href="assets/echo-face.png">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hero.webp" as="image">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header id="top">
+  <a class="logo" href="#main"><img src="assets/echo-face.png" alt="" width="32" height="32">Echo</a>
+  <nav aria-label="Main">
+    <a href="#rag">How it works</a>
+    <a href="#connections">Connections</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#trust">Trust</a>
+  </nav>
+  <a class="pill light" href="https://github.com/Aditya-satpute/Echo">View on GitHub</a>
+</header>
+
+<main id="main">
+  <div class="opening">
+    <div class="track" aria-hidden="true"><div class="stage"><canvas id="field"></canvas></div></div>
+
+    <section class="hero">
+      <h1><span>What if your notes</span> knew more together?</h1>
+      <div class="ticker">
+        <p>Echo connects</p>
+        <p id="pair"><b>Nutrition</b> and <b>Weekly exercise plan</b>, because both pick what you can keep doing</p>
+      </div>
+    </section>
+
+    <section class="found">
+      <h2>Echo finds the few notes that matter in everything you’ve written</h2>
+      <div class="foot">
+        <dl>
+          <div><dt>Expected notes found</dt><dd>12 of 12</dd></div>
+          <div><dt>Questions with the right note first</dt><dd>9 of 10</dd></div>
+          <div><dt>Median time to an answer</dt><dd>2.3 s</dd></div>
+        </dl>
+        <p>From Echo’s own check: ten questions about known notes, December 2026.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="feature" id="rag">
+    <div class="art" style="background-image:url(assets/rag.webp)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 22H100M0 80H100M50 0C10 25 10 75 50 100C90 75 90 25 50 0"/><path class="n" d="M20.3 50h0M79.7 50h0M29 22h0M71 80h0M8 80h0M92 22h0"/></svg>
+      <div class="card">
+        <p class="ask">What keeps my routines going?</p>
+        <p>You stay with what you can repeat. You chose a plan you can keep over an impressive one<sup>1</sup>, and you count ten minutes on a bad day<sup>2</sup>.</p>
+        <ol>
+          <li><b>Weekly exercise plan</b><q>A plan I can keep is better than a plan that looks impressive.</q></li>
+          <li><b>Training</b><q>On a bad day, ten minutes still counts.</q></li>
+        </ol>
+      </div>
+    </div>
+    <div class="copy">
+      <p class="kind">Retrieval-augmented generation (RAG)</p>
+      <h2>Ask your notes, not the internet</h2>
+      <ul>
+        <li><b>Find first</b>Echo looks up the notes and past discussions that fit your question before it writes a word.</li>
+        <li><b>Then answer</b>The model works from those passages, so the answer comes from your thinking.</li>
+        <li><b>Show the source</b>Each point about you links to an exact quote, checked against the note it came from.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="feature" id="search">
+    <div class="art" style="background-image:url(assets/hybrid.webp)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="36" cy="50" r="31"/><circle cx="64" cy="50" r="31"/><path class="n" d="M50 22.3h0M50 77.7h0M5 50h0M95 50h0M36 19h0M64 81h0"/></svg>
+      <div class="card">
+        <p class="ask">a plan I can stick to</p>
+        <div class="seg" role="group" aria-label="Search by">
+          <button type="button" id="by-words" aria-pressed="false">Words</button>
+          <button type="button" id="by-meaning" aria-pressed="false">Meaning</button>
+          <button type="button" id="by-both" aria-pressed="true">Both</button>
+        </div>
+        <ol id="hits" aria-live="polite"></ol>
+        <p class="small">Example ranking. Try each search.</p>
+      </div>
+    </div>
+    <div class="copy">
+      <p class="kind">Hybrid search, semantic and keyword</p>
+      <h2>Find it by the word, or by what you meant</h2>
+      <ul>
+        <li><b>Keyword</b>Catches exact names and phrases in titles, tags and text, even with a small typo.</li>
+        <li><b>Semantic</b>Compares meaning, so two notes can match without sharing a single word.</li>
+        <li><b>Merged by rank</b>Both run at once. Reciprocal Rank Fusion lifts the notes that both of them found.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="feature" id="context">
+    <div class="art" style="background-image:url(assets/context.webp)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="28" rx="2"/><rect x="5" y="36" width="90" height="28" rx="2"/><rect x="5" y="67" width="90" height="28" rx="2"/><path class="n" d="M5 18h0M95 10h0M5 43h0M95 57h0M95 74h0M5 89h0"/></svg>
+      <div class="card">
+        <p class="ask">12,000 tokens, shared out</p>
+        <ul id="budget"></ul>
+        <p class="small">Room that one part doesn’t use passes to the others.</p>
+      </div>
+    </div>
+    <div class="copy">
+      <p class="kind">Context management</p>
+      <h2>Only what matters reaches the model</h2>
+      <ul>
+        <li><b>A budget, not a dump</b>Every source has a guaranteed share, so a long chat can’t crowd out your notes.</li>
+        <li><b>Best fit goes in first</b>Fit counts most, then importance, then freshness. Long notes are cut around the part that matters.</li>
+        <li><b>Memory that points back</b>Older messages become short statements, each tied to the message it came from.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="connections">
+    <div class="intro">
+      <h2>Discover what you never knew you knew</h2>
+      <p>Echo reads across your notes and groups the ones that share an idea. A connection only counts when there is a reason and a quote from both sides. Pick a note to see what it’s tied to.</p>
+    </div>
+    <div class="web">
+      <div class="notes" id="notes" role="group" aria-label="Notes"></div>
+      <div class="ties" id="ties" aria-live="polite"></div>
+    </div>
+    <p class="after">When a group belongs together, Echo can write one new note from it. Your originals are never changed.</p>
+  </section>
+
+  <section class="band" id="architecture">
+    <div class="intro">
+      <h2>The architecture behind an answer</h2>
+      <p>Search, context and generation are separate steps. Each one narrows what the next has to read.</p>
+    </div>
+    <div class="map">
+      <h3>When you write a note</h3>
+      <ol class="four">
+        <li><b>Save</b>Stored in your browser at once, so writing works offline. <i>IndexedDB</i></li>
+        <li><b>Sync</b>Copied to the server about two seconds after you stop typing. <i>MongoDB Atlas</i></li>
+        <li><b>Embed</b>Turned into 768 numbers that stand for its meaning. <i>Gemini embeddings</i></li>
+        <li><b>Index</b>Ready to be found by its words and by its meaning. <i>Atlas Search, Vector Search</i></li>
+      </ol>
+      <h3>When you ask a question</h3>
+      <ol>
+        <li><b>Plan</b>A follow-up is rewritten to stand alone, with up to three searches. <i>Gemini</i></li>
+        <li><b>Retrieve</b>Hybrid search runs, then adds close neighbours of the best notes. <i>Rank fusion</i></li>
+        <li><b>Select</b>The most useful passages fill the token budget. <i>Context Manager</i></li>
+        <li><b>Write</b>The answer is written in parts, and each part names its source. <i>Gemini</i></li>
+        <li><b>Check</b>Quotes are matched word for word. If a part fails, Echo tries again. <i>Echo’s own code</i></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band split" id="trust">
+    <div class="intro">
+      <h2>No claim about you without a quote</h2>
+      <p>Echo should help you think, not put words in your mouth.</p>
+      <picture><source media="(prefers-reduced-motion:reduce)" srcset="assets/echo-reading-still.webp"><img src="assets/echo-reading.webp" alt="Echo, a small furry blue cube, sitting and reading a book" width="320" height="312" loading="lazy"></picture>
+    </div>
+    <ul>
+      <li><b>It says when it finds nothing</b>If your notes don’t hold an answer, Echo tells you so.</li>
+      <li><b>General knowledge is labelled</b>Ask for something beyond your notes and the answer is marked as not coming from them.</li>
+      <li><b>You can judge for yourself</b>A quote can be exact and still be misread, so the original line is always there to check.</li>
+      <li><b>Writing never waits</b>Notes live in your browser first. You can keep writing without a connection.</li>
+      <li><b>Know where text goes</b>Notes, searches and discussions are sent to Google’s Gemini to be processed.</li>
+    </ul>
+  </section>
+
+  <section class="close">
+    <div>
+      <h2>See what your notes already know</h2>
+      <p>Echo starts you with nine linked notes, so you can explore the connections before writing your own.</p>
+      <a class="pill dark" href="https://github.com/Aditya-satpute/Echo">Get Echo on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="links">
+    <div><b>Echo</b><a href="#rag">RAG</a><a href="#search">Hybrid search</a><a href="#context">Context management</a><a href="#connections">Connections</a></div>
+    <div><b>Documentation</b><a href="https://github.com/Aditya-satpute/Echo/blob/HEAD/docs/product.md">Product</a><a href="https://github.com/Aditya-satpute/Echo/blob/HEAD/docs/architecture.md">Architecture</a><a href="https://github.com/Aditya-satpute/Echo/blob/HEAD/docs/ai-system.md">AI system</a><a href="https://github.com/Aditya-satpute/Echo/blob/HEAD/docs/decisions.md">Decisions</a></div>
+    <div><b>Project</b><a href="https://github.com/Aditya-satpute/Echo">GitHub</a><a href="#architecture">How it’s built</a><a href="#trust">Trust</a></div>
+  </div>
+  <p class="word" aria-hidden="true">Echo</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
