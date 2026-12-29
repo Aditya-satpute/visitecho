@@ -1,6 +1,5 @@
 {
 const $ = (id) => document.getElementById(id);
-const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* Example notes, and which of them belong together. */
 const notes = {
@@ -34,22 +33,10 @@ search("both");
 $("budget").innerHTML = [["Your notes", 40], ["This conversation", 20], ["Folders, tags and titles", 12], ["Background", 10], ["Past discussions", 10], ["Related notes", 8]]
   .map(([name, share]) => `<li style="--w:${share * 2.5}%"><span>${name}</span><span>${share}%</span><i></i></li>`).join("");
 
-/* The line under the title goes round once, then rests. */
-const pairs = [
-  ["Context window", "Working memory", "because both think better with less in view"],
-  ["Reinforcement learning", "Dopamine", "because both learn from surprise"],
-  ["Agentic AI", "Scientific method", "because both guess, test and look again"],
-  ["Hallucination", "False memories", "because both fill a gap with what sounds right"],
-];
-if (!calm) pairs.forEach(([a, b, why], i) => setTimeout(() => {
-  $("pair").style.opacity = 0;
-  setTimeout(() => { $("pair").innerHTML = `<b>${a}</b> and <b>${b}</b>, ${why}`; $("pair").style.opacity = 1; }, 350);
-}, 4000 * (i + 1)));
-
 /* Many scattered notes. As you scroll, eight drift together and connect. */
 const canvas = $("field"), pen = canvas.getContext("2d"), top = $("top");
-const wide = { working: [.6, .27], false: [.72, .2], hallucination: [.86, .27], context: [.56, .45], reward: [.78, .46], dopamine: [.92, .45], agents: [.72, .6], method: [.87, .61] };
-const slim = { working: [.16, .51], false: [.42, .45], hallucination: [.72, .47], context: [.16, .59], reward: [.5, .57], dopamine: [.8, .58], agents: [.4, .65], method: [.74, .65] };
+const wide = { working: [.6, .37], false: [.72, .30], hallucination: [.86, .37], context: [.56, .55], reward: [.78, .56], dopamine: [.92, .55], agents: [.72, .70], method: [.87, .71] };
+const slim = { working: [.16, .65], false: [.42, .56], hallucination: [.72, .59], context: [.16, .76], reward: [.5, .73], dopamine: [.8, .75], agents: [.4, .85], method: [.74, .85] };
 const above = new Set(["working", "false", "reward", "dopamine"]);
 let seed = 7;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -67,7 +54,7 @@ const draw = () => {
   const count = w < 760 ? 170 : dust.length;
   pen.globalAlpha = .42 - .2 * p;
   for (const [x, y, size] of dust.slice(0, count)) pen.fillRect(x * w, y * h - p * size * 12, size, size);
-  const goal = w < 760 ? slim : wide, at = {};
+  const goal = w <= 1000 ? slim : wide, at = {};
   for (const id in goal) at[id] = [0, 1].map((k) => (from[id][k] + (goal[id][k] - from[id][k]) * move) * (k ? h : w));
   const link = Math.max(0, (p - .45) / .55);
   pen.globalAlpha = .75 * link;
