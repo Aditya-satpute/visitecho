@@ -8,7 +8,7 @@
 
 Echo is a notes app that finds the ideas that belong together across your notes, and answers your questions with quotes from what you wrote.
 
-### [See it live →](https://aditya-satpute.github.io/visitecho/)
+### [See it live](https://aditya-satpute.github.io/visitecho/) &nbsp;·&nbsp; [View repository](https://github.com/Aditya-satpute/Echo)
 
 </div>
 
