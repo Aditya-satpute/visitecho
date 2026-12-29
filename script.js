@@ -2,45 +2,18 @@
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* Notes and connections, taken from Echo's own starter notes (src/lib/starter.ts). */
+/* Example notes, and which of them belong together. */
 const notes = {
-  training: ["Training", "Showing up matters more than a hard session.", "#5cbcd0"],
-  week: ["Weekly exercise plan", "Monday: upper body, push-ups and rows", "#ecc462"],
-  rag: ["RAG architecture", "First find the right notes, then answer.", "#de7c52"],
-  ideation: ["Ideation", "What did I already work out, and then forget?", "#bedade"],
-  nutrition: ["Nutrition", "Simple meals I can repeat beat a perfect diet.", "#ecc462"],
-  academics: ["Academics", "Two focused blocks of 45 minutes.", "#bedade"],
-  agents: ["Agentic AI", "A chatbot answers. An agent works towards a goal.", "#5cbcd0"],
-  semantic: ["Semantic connections", "Two notes can be about the same thing.", "#de7c52"],
+  context: "Context window", working: "Working memory", false: "False memories", hallucination: "Hallucination",
+  dopamine: "Dopamine", reward: "Reinforcement learning", agents: "Agentic AI", method: "Scientific method",
 };
-const steady = "Small and steady lasts", look = "Look it up before you answer";
 const ties = [
-  ["training", "week", steady, "Both choose turning up again over doing something impressive once.", "Showing up matters more than a hard session", "A plan I can keep is better than a plan that looks impressive"],
-  ["nutrition", "week", steady, "Food and exercise follow one rule here: pick what you can keep doing.", "Simple meals I can repeat beat a perfect diet I drop after a week", "A plan I can keep is better than a plan that looks impressive"],
-  ["training", "academics", steady, "Short, regular effort carries both your training and your studies.", "On a bad day, ten minutes still counts", "A short review every day makes exam week calm"],
-  ["rag", "agents", look, "Echo and a good agent share a habit: find the facts first, then respond.", "first find the right notes, then let the model answer from them", "An agent should look things up before it acts"],
-  ["ideation", "semantic", look, "The first idea was to bring old thoughts back, and connecting by meaning is how it happens.", "Find an old idea at the moment it becomes useful", "An old idea turns up next to a new one"],
-  ["ideation", "rag", look, "The wish for answers from your own notes became the rule that every point needs a source.", "Answer from my own notes, and say so when they hold nothing", "An answer without a source is only a guess"],
+  ["context", "working"], ["working", "false"], ["false", "hallucination"],
+  ["dopamine", "reward"], ["reward", "agents"], ["agents", "method"],
 ];
 
-/* Pick a note, see what it is tied to. */
-$("notes").innerHTML = Object.entries(notes).map(([id, [title, line, colour]]) =>
-  `<button type="button" id="note-${id}" style="--c:${colour}"><i></i><span><b>${title}</b><span>${line}</span></span></button>`).join("");
-const pick = (id) => {
-  const mine = ties.filter((t) => t[0] === id || t[1] === id);
-  for (const key in notes) {
-    const button = $("note-" + key);
-    button.setAttribute("aria-pressed", key === id);
-    button.classList.toggle("tied", key !== id && mine.some((t) => t.includes(key)));
-  }
-  $("ties").innerHTML = `<h3>${mine[0][2]}</h3><ul>` + mine.map(([a, b, , why, one, two]) =>
-    `<li><b>${notes[a][0]} and ${notes[b][0]}</b><p>${why}</p><q>${one}</q><q>${two}</q></li>`).join("") + "</ul>";
-};
-for (const id in notes) $("note-" + id).onclick = () => pick(id);
-pick("week");
-
 /* Reciprocal Rank Fusion, the way Echo does it: each list adds 1 / (60 + position). */
-const lists = { words: ["Weekly exercise plan", "Agentic AI"], meaning: ["Nutrition", "Weekly exercise plan", "Training"] };
+const lists = { words: ["Hallucination", "Open-weight models"], meaning: ["False memories", "Hallucination", "Overconfidence"] };
 const search = (mode) => {
   const found = new Map();
   for (const by of mode === "both" ? ["words", "meaning"] : [mode])
@@ -63,10 +36,10 @@ $("budget").innerHTML = [["Your notes", 40], ["This conversation", 20], ["Folder
 
 /* The line under the title goes round once, then rests. */
 const pairs = [
-  ["Training", "Academics", "because short, regular effort carries both"],
-  ["RAG architecture", "Agentic AI", "because both find the facts first"],
-  ["Ideation", "Semantic connections", "because an old idea can meet a new one"],
-  ["Nutrition", "Weekly exercise plan", "because both pick what you can keep doing"],
+  ["Context window", "Working memory", "because both think better with less in view"],
+  ["Reinforcement learning", "Dopamine", "because both learn from surprise"],
+  ["Agentic AI", "Scientific method", "because both guess, test and look again"],
+  ["Hallucination", "False memories", "because both fill a gap with what sounds right"],
 ];
 if (!calm) pairs.forEach(([a, b, why], i) => setTimeout(() => {
   $("pair").style.opacity = 0;
@@ -75,9 +48,9 @@ if (!calm) pairs.forEach(([a, b, why], i) => setTimeout(() => {
 
 /* Many scattered notes. As you scroll, eight drift together and connect. */
 const canvas = $("field"), pen = canvas.getContext("2d"), top = $("top");
-const wide = { training: [.6, .27], week: [.72, .2], nutrition: [.86, .27], academics: [.56, .45], rag: [.78, .46], agents: [.92, .41], ideation: [.72, .6], semantic: [.87, .61] };
-const slim = { training: [.12, .5], week: [.42, .45], nutrition: [.72, .47], academics: [.16, .59], rag: [.5, .57], agents: [.8, .58], ideation: [.4, .65], semantic: [.74, .65] };
-const above = new Set(["training", "week", "rag", "agents"]);
+const wide = { working: [.6, .27], false: [.72, .2], hallucination: [.86, .27], context: [.56, .45], reward: [.78, .46], dopamine: [.92, .45], agents: [.72, .6], method: [.87, .61] };
+const slim = { working: [.16, .51], false: [.42, .45], hallucination: [.72, .47], context: [.16, .59], reward: [.5, .57], dopamine: [.8, .58], agents: [.4, .65], method: [.74, .65] };
+const above = new Set(["working", "false", "reward", "dopamine"]);
 let seed = 7;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const dust = Array.from({ length: 420 }, () => [random(), random(), 1.5 + random() * 2.5]);
@@ -111,9 +84,9 @@ const draw = () => {
     const [x, y] = at[id], size = 5 + 7 * p;
     pen.globalAlpha = .6 + .4 * p;
     pen.fillRect(x - size / 2, y - size / 2, size, size);
-    if (w < 760 && notes[id][0].length > 13) continue;
+    const half = pen.measureText(notes[id]).width / 2 + 10;
     pen.globalAlpha = link;
-    pen.fillText(notes[id][0], x, above.has(id) ? y - 18 : y + 28);
+    pen.fillText(notes[id], Math.min(w - half, Math.max(half, id === "working" ? x - 45 : x)), above.has(id) ? y - 18 : y + 28);
   }
 };
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
