@@ -34,9 +34,10 @@ $("budget").innerHTML = [["Your notes", 40], ["This conversation", 20], ["Folder
   .map(([name, share]) => `<li style="--w:${share * 2.5}%"><span>${name}</span><span>${share}%</span><i></i></li>`).join("");
 
 /* Many scattered notes. As you scroll, eight drift together and connect. */
-const canvas = $("field"), pen = canvas.getContext("2d"), top = $("top");
-const wide = { working: [.6, .37], false: [.72, .30], hallucination: [.86, .37], context: [.56, .55], reward: [.78, .56], dopamine: [.92, .55], agents: [.72, .70], method: [.87, .71] };
-const slim = { working: [.16, .65], false: [.42, .56], hallucination: [.72, .59], context: [.16, .76], reward: [.5, .73], dopamine: [.8, .75], agents: [.4, .85], method: [.74, .85] };
+const canvas = $("field"), pen = canvas.getContext("2d"), top = $("top"), net = $("net"), opening = document.querySelector(".opening");
+/* Positions inside #net, the space the layout keeps free for the network. */
+const wide = { working: [.22, .37], false: [.48, .30], hallucination: [.79, .37], context: [.13, .55], reward: [.62, .56], dopamine: [.92, .55], agents: [.48, .70], method: [.81, .71] };
+const slim = { working: [.16, .35], false: [.42, .12], hallucination: [.72, .20], context: [.16, .63], reward: [.50, .55], dopamine: [.80, .60], agents: [.40, .86], method: [.74, .86] };
 const above = new Set(["working", "false", "reward", "dopamine"]);
 let seed = 7;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -46,16 +47,19 @@ let w, h, queued = false;
 
 const draw = () => {
   queued = false;
-  const p = Math.min(1, Math.max(0, scrollY / innerHeight)), move = 1 - (1 - p) ** 3;
-  top.classList.toggle("solid", scrollY > innerHeight * 2 - 70);
-  if (scrollY > innerHeight * 2.1) return;
+  const end = opening.offsetHeight;
+  top.classList.toggle("over", scrollY > 60 && scrollY <= end - 70);
+  top.classList.toggle("solid", scrollY > end - 70);
+  if (scrollY > end) return;
+  const box = net.getBoundingClientRect(), left = box.left, down = box.top - canvas.getBoundingClientRect().top;
+  const p = Math.min(1, Math.max(0, (innerHeight - box.top) / (box.height * .95))), move = 1 - (1 - p) ** 3;
   pen.clearRect(0, 0, w, h);
   pen.fillStyle = "#fff";
   const count = w < 760 ? 170 : dust.length;
   pen.globalAlpha = .42 - .2 * p;
   for (const [x, y, size] of dust.slice(0, count)) pen.fillRect(x * w, y * h - p * size * 12, size, size);
   const goal = w <= 1000 ? slim : wide, at = {};
-  for (const id in goal) at[id] = [0, 1].map((k) => (from[id][k] + (goal[id][k] - from[id][k]) * move) * (k ? h : w));
+  for (const id in goal) at[id] = [0, 1].map((k) => (from[id][k] + (goal[id][k] - from[id][k]) * move) * (k ? box.height : box.width) + (k ? down : left));
   const link = Math.max(0, (p - .45) / .55);
   pen.globalAlpha = .75 * link;
   pen.strokeStyle = "#fff";
@@ -73,6 +77,10 @@ const draw = () => {
     pen.fillRect(x - size / 2, y - size / 2, size, size);
     const half = pen.measureText(notes[id]).width / 2 + 10;
     pen.globalAlpha = link;
+    if (goal === slim && id === "working") { /* On narrow screens the space above it belongs to the line. */
+      pen.fillText(notes[id], x + 14 + half - 10, y + 22);
+      continue;
+    }
     pen.fillText(notes[id], Math.min(w - half, Math.max(half, id === "working" ? x - 45 : x)), above.has(id) ? y - 18 : y + 28);
   }
 };
